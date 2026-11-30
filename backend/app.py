@@ -16,7 +16,6 @@ app.register_blueprint(advisor_bp)
 @app.route("/")
 def home():
     return "Welcome to AgriConnect AI!"
-
 @app.route("/api/test-db")
 def test_db():
     try:
