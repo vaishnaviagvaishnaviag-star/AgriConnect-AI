@@ -30,6 +30,8 @@ def get_market_prices():
             prices.append({
                 "market": record.get("market", "Unknown"),
                 "district": record.get("district", "Unknown"),
+                "variety": record.get("variety", "Unknown"),
+                "grade": record.get("grade", "Unknown"),
                 "modal_price_per_quintal": modal_price,
                 "modal_price_per_kg": round(modal_price / 100, 2),
                 "date": record.get("date", "Unknown")
@@ -61,11 +63,19 @@ def get_market_prices():
 def get_market_recommendation():
     commodity = request.args.get("commodity", "").strip()
     state = request.args.get("state", "Karnataka").strip()
+    variety = request.args.get("variety", "").strip()
+    grade = request.args.get("grade", "").strip()
 
     if not commodity:
         return jsonify({
             "status": "error",
             "message": "Please provide a commodity."
+        }), 400
+
+    if not variety or not grade:
+        return jsonify({
+            "status": "error",
+            "message": "Please provide both variety and grade for a fair market comparison."
         }), 400
 
     try:
@@ -74,21 +84,29 @@ def get_market_recommendation():
             state=state
         )
 
-        if not records:
+        matching_records = [
+            record for record in records
+            if (record.get("variety") or "").strip().lower() == variety.lower()
+            and (record.get("grade") or "").strip().lower() == grade.lower()
+        ]
+
+        if not matching_records:
             return jsonify({
                 "status": "success",
-                "message": "No market records available.",
+                "message": "No matching market records available for this variety and grade.",
                 "recommendation": None
             })
 
         highest = max(
-            records,
+            matching_records,
             key=lambda item: float(item["modal_price"])
         )
 
         return jsonify({
             "status": "success",
             "commodity": commodity,
+            "variety": highest.get("variety", "Unknown"),
+            "grade": highest.get("grade", "Unknown"),
             "recommended_market": highest.get("market", "Unknown"),
             "district": highest.get("district", "Unknown"),
             "modal_price_per_quintal": float(highest["modal_price"]),
@@ -97,8 +115,9 @@ def get_market_recommendation():
             ),
             "message": (
                 "This market has the highest reported modal price "
-                "among the returned records. Check transport costs, "
-                "fees and quality requirements before choosing."
+                "among returned records with the same variety and grade. "
+                "Check transport costs, fees and quality requirements "
+                "before choosing."
             )
         })
 
