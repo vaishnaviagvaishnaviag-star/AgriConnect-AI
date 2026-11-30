@@ -3,10 +3,12 @@ from database import get_db_connection
 from routes.auth import auth_bp
 from routes.listings import listings_bp
 from routes.bids import bids_bp
+from routes.rewards import rewards_bp
 app = Flask(__name__)
 app.register_blueprint(auth_bp, url_prefix="/api/auth")
 app.register_blueprint(listings_bp, url_prefix="/api/listings")
 app.register_blueprint(bids_bp, url_prefix="/api/bids")
+app.register_blueprint(rewards_bp, url_prefix="/api/rewards")
 @app.route("/")
 def home():
     return "Welcome to AgriConnect AI!"
