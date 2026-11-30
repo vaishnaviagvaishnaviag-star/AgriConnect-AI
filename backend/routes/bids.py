@@ -160,7 +160,16 @@ def accept_bid(bid_id):
             "UPDATE crop_listings SET status = 'sold' WHERE id = %s",
             (bid["listing_id"],)
         )
-
+        cursor.execute("""
+            INSERT INTO rewards
+            (farmer_id, points, description, transaction_id)
+            VALUES (%s, %s, %s, %s)
+        """, (
+            farmer_id,
+            10,
+            "Reward for successful crop sale",
+            transaction_id
+        ))
         db.commit()
 
         return jsonify({
